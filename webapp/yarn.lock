@@ -735,10 +735,10 @@
     estree-walker "^2.0.2"
     picomatch "^4.0.2"
 
-"@tsconfig/node26@^26.0.1":
-  version "26.0.1"
-  resolved "https://registry.yarnpkg.com/@tsconfig/node26/-/node26-26.0.1.tgz#58d314feb75270e96ed5dab0054e2f4e653677e3"
-  integrity sha512-NQT8JUFDKeAIWpR1dakeF534msQAsoSLr1WpKdRDt3sCvk2fsFK3EVKUBG5xKYVamiRO6yTfniiyvCaqOGgn/g==
+"@tsconfig/node26@^26.0.2":
+  version "26.0.2"
+  resolved "https://registry.yarnpkg.com/@tsconfig/node26/-/node26-26.0.2.tgz#cd97b507c5fcf751a3ee39253d78d2e915cfccd3"
+  integrity sha512-RIBSoNGQxUQ8r4hSrEzS6TrUneoKaCuX6BjL4zF3wqttGq2w06zCea4d8P1gRvM/HZyDT1FQJ8trZSyy/63oMg==
 
 "@types/bootstrap@^5.2.11":
   version "5.2.11"
