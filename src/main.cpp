@@ -21,6 +21,7 @@
 #include "RestartHelper.h"
 #include "Scheduler.h"
 #include "SunPosition.h"
+#include "ThingSpeak.h"
 #include "Utils.h"
 #include "WebApi.h"
 #include "defaults.h"
@@ -114,6 +115,10 @@ void setup()
     // Initialize WebApi
     ESP_LOGI(TAG, "Initializing WebApi...");
     WebApi.init(scheduler);
+
+    // Initialize ThingSpeak upload
+    ESP_LOGI(TAG, "Initializing ThingSpeak...");
+    ThingSpeak.init(scheduler);
 
     // Initialize Display
     ESP_LOGI(TAG, "Initializing Display...");

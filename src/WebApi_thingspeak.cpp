@@ -4,6 +4,8 @@
  */
 #include "WebApi_thingspeak.h"
 #include "Configuration.h"
+#include "NetworkSettings.h"
+#include "ThingSpeak.h"
 #include "WebApi.h"
 #include "WebApi_errors.h"
 #include "defaults.h"
@@ -48,8 +50,45 @@ void WebApiThingSpeakClass::init(AsyncWebServer& server, Scheduler& scheduler)
 {
     using std::placeholders::_1;
 
+    server.on("/api/thingspeak/status", HTTP_GET, static_cast<ArRequestHandlerFunction>(std::bind(&WebApiThingSpeakClass::onThingSpeakStatus, this, _1)));
     server.on("/api/thingspeak/config", HTTP_GET, static_cast<ArRequestHandlerFunction>(std::bind(&WebApiThingSpeakClass::onThingSpeakAdminGet, this, _1)));
     server.on("/api/thingspeak/config", HTTP_POST, static_cast<ArRequestHandlerFunction>(std::bind(&WebApiThingSpeakClass::onThingSpeakAdminPost, this, _1)));
+}
+
+void WebApiThingSpeakClass::onThingSpeakStatus(AsyncWebServerRequest* request)
+{
+    if (!WebApi.checkCredentialsReadonly(request)) {
+        return;
+    }
+
+    AsyncJsonResponse* response = new AsyncJsonResponse();
+    auto& root = response->getRoot();
+    const auto& config = Configuration.get().ThingSpeak;
+    const auto& status = ThingSpeak.getStatus();
+    const uint32_t now = millis();
+
+    root["enabled"] = config.Enabled;
+    root["network_connected"] = NetworkSettings.isConnected();
+    root["upload_running"] = ThingSpeak.isUploadRunning();
+    root["waiting_for_data"] = status.WaitingForData;
+    root["queue_count"] = ThingSpeak.getQueueCount();
+    root["queue_size"] = THINGSPEAK_QUEUE_SIZE;
+    root["success_count"] = status.SuccessCount;
+    root["error_count"] = status.ErrorCount;
+    root["dropped_count"] = status.DroppedCount;
+    root["last_error"] = static_cast<uint8_t>(status.LastError);
+    root["last_http_code"] = status.LastHttpCode;
+
+    JsonArray channels = root["channels"].to<JsonArray>();
+    for (uint8_t c = 0; c < THINGSPEAK_MAX_CHANNELS; c++) {
+        JsonObject channel = channels.add<JsonObject>();
+        channel["enabled"] = config.Channels[c].Enabled;
+        // Seconds since the last successful upload, -1 = never
+        channel["last_upload"] = status.LastUploadMillis[c] == 0 ? -1 : static_cast<int32_t>((now - status.LastUploadMillis[c]) / 1000);
+        channel["last_entry_id"] = status.LastEntryId[c];
+    }
+
+    WebApi.sendJsonResponse(request, response, __FUNCTION__, __LINE__);
 }
 
 void WebApiThingSpeakClass::onThingSpeakAdminGet(AsyncWebServerRequest* request)

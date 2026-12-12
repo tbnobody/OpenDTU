@@ -9,6 +9,78 @@
             {{ alert.message }}
         </BootstrapAlert>
 
+        <CardElement
+            v-if="status && status.enabled"
+            :text="$t('thingspeakadmin.Status')"
+            textVariant="text-bg-secondary"
+            class="mb-3"
+        >
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        <tr>
+                            <th>{{ $t('thingspeakadmin.State') }}</th>
+                            <td>
+                                <span v-if="!status.network_connected" class="badge text-bg-danger">
+                                    {{ $t('thingspeakadmin.StateNoNetwork') }}
+                                </span>
+                                <span v-else-if="status.upload_running" class="badge text-bg-info">
+                                    {{ $t('thingspeakadmin.StateUploading') }}
+                                </span>
+                                <span v-else-if="status.waiting_for_data" class="badge text-bg-secondary">
+                                    {{ $t('thingspeakadmin.StateWaitingForData') }}
+                                </span>
+                                <span v-else class="badge text-bg-success">
+                                    {{ $t('thingspeakadmin.StateActive') }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>{{ $t('thingspeakadmin.Buffer') }}</th>
+                            <td>{{ status.queue_count }} / {{ status.queue_size }}</td>
+                        </tr>
+                        <tr>
+                            <th>{{ $t('thingspeakadmin.Counters') }}</th>
+                            <td>
+                                {{
+                                    $t('thingspeakadmin.CountersValue', {
+                                        success: status.success_count,
+                                        error: status.error_count,
+                                        dropped: status.dropped_count,
+                                    })
+                                }}
+                            </td>
+                        </tr>
+                        <tr v-if="status.last_error != 0">
+                            <th>{{ $t('thingspeakadmin.LastError') }}</th>
+                            <td>
+                                {{ $t('thingspeakadmin.errors.' + status.last_error) }}
+                                <span v-if="status.last_http_code > 0">(HTTP {{ status.last_http_code }})</span>
+                            </td>
+                        </tr>
+                        <template v-for="(channel, c) in status.channels" :key="c">
+                            <tr v-if="channel.enabled">
+                                <th>{{ $t('thingspeakadmin.Channel', { num: c + 1 }) }}</th>
+                                <td>
+                                    <template v-if="channel.last_upload < 0">
+                                        {{ $t('thingspeakadmin.NeverUploaded') }}
+                                    </template>
+                                    <template v-else>
+                                        {{
+                                            $t('thingspeakadmin.LastUpload', {
+                                                sec: channel.last_upload,
+                                                id: channel.last_entry_id,
+                                            })
+                                        }}
+                                    </template>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </CardElement>
+
         <form @submit="saveThingSpeakConfig">
             <CardElement :text="$t('thingspeakadmin.ThingSpeakConfiguration')" textVariant="text-bg-primary">
                 <InputElement
@@ -155,7 +227,7 @@ import FormFooter from '@/components/FormFooter.vue';
 import InputElement from '@/components/InputElement.vue';
 import type { AlertResponse } from '@/types/AlertResponse';
 import type { Inverter } from '@/types/InverterConfig';
-import type { ThingSpeakChannel, ThingSpeakConfig, ThingSpeakField } from '@/types/ThingSpeakConfig';
+import type { ThingSpeakChannel, ThingSpeakConfig, ThingSpeakField, ThingSpeakStatus } from '@/types/ThingSpeakConfig';
 import { authHeader, handleResponse } from '@/utils/authentication';
 import { BIconInfoCircle } from 'bootstrap-icons-vue';
 import { defineComponent } from 'vue';
@@ -202,6 +274,8 @@ export default defineComponent({
         return {
             dataLoading: true,
             config: {} as ThingSpeakConfig,
+            status: null as ThingSpeakStatus | null,
+            statusInterval: 0,
             inverters: [] as Array<Inverter>,
             alert: {} as AlertResponse,
             // Allowed values per channel type, must match isAllowedField() in src/WebApi_thingspeak.cpp
@@ -234,8 +308,20 @@ export default defineComponent({
     created() {
         this.getInverterList();
         this.getThingSpeakConfig();
+        this.getThingSpeakStatus();
+        this.statusInterval = setInterval(this.getThingSpeakStatus, 10000);
+    },
+    unmounted() {
+        clearInterval(this.statusInterval);
     },
     methods: {
+        getThingSpeakStatus() {
+            fetch('/api/thingspeak/status', { headers: authHeader() })
+                .then((response) => handleResponse(response, this.$emitter, this.$router))
+                .then((data) => {
+                    this.status = data;
+                });
+        },
         getInverterList() {
             fetch('/api/inverter/list', { headers: authHeader() })
                 .then((response) => handleResponse(response, this.$emitter, this.$router))

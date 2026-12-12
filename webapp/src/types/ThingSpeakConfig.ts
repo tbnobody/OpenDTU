@@ -11,6 +11,27 @@ export interface ThingSpeakChannel {
     fields: Array<ThingSpeakField>;
 }
 
+export interface ThingSpeakChannelStatus {
+    enabled: boolean;
+    last_upload: number; // seconds since last successful upload, -1 = never
+    last_entry_id: number;
+}
+
+export interface ThingSpeakStatus {
+    enabled: boolean;
+    network_connected: boolean;
+    upload_running: boolean;
+    waiting_for_data: boolean;
+    queue_count: number;
+    queue_size: number;
+    success_count: number;
+    error_count: number;
+    dropped_count: number;
+    last_error: number; // ThingSpeakError in include/ThingSpeak.h
+    last_http_code: number;
+    channels: Array<ThingSpeakChannelStatus>;
+}
+
 export interface ThingSpeakConfig {
     enabled: boolean;
     url: string;
