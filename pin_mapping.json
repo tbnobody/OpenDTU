@@ -1,0 +1,16 @@
+[
+    {
+        "name": "ESP32 NRF24 custom",
+        "nrf24": {
+            "miso": 19,
+            "mosi": 23,
+            "clk": 18,
+            "irq": 16,
+            "en": 4,
+            "cs": 5
+        },
+        "eth": {
+            "enabled": false
+        }
+    }
+]
