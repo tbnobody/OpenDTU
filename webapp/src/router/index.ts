@@ -18,6 +18,7 @@ import NtpAdminView from '@/views/NtpAdminView.vue';
 import NtpInfoView from '@/views/NtpInfoView.vue';
 import SecurityAdminView from '@/views/SecurityAdminView.vue';
 import SystemInfoView from '@/views/SystemInfoView.vue';
+import ThingSpeakAdminView from '@/views/ThingSpeakAdminView.vue';
 import WaitRestartView from '@/views/WaitRestartView.vue';
 import { createRouter, createWebHistory } from 'vue-router';
 
@@ -91,6 +92,11 @@ const router = createRouter({
             path: '/settings/mqtt',
             name: 'MqTT Settings',
             component: MqttAdminView,
+        },
+        {
+            path: '/settings/thingspeak',
+            name: 'ThingSpeak Settings',
+            component: ThingSpeakAdminView,
         },
         {
             path: '/settings/inverter',

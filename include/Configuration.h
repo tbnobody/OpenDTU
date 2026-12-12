@@ -27,6 +27,11 @@
 #define MQTT_MAX_LWTVALUE_STRLEN 20
 #define MQTT_MAX_CERT_STRLEN 2560
 
+#define THINGSPEAK_MAX_URL_STRLEN 128
+#define THINGSPEAK_MAX_APIKEY_STRLEN 16
+#define THINGSPEAK_MAX_CHANNELS 4
+#define THINGSPEAK_FIELD_COUNT 8
+
 #define INV_MAX_NAME_STRLEN 31
 #define INV_MAX_COUNT 10
 #define INV_MAX_CHAN_COUNT 6
@@ -59,6 +64,19 @@ struct INVERTER_CONFIG_T {
     bool ClearEventlogOnMidnight;
     bool YieldDayCorrection;
     CHANNEL_CONFIG_T channel[INV_MAX_CHAN_COUNT];
+};
+
+struct THINGSPEAK_FIELD_CONFIG_T {
+    uint64_t Serial; // 0 = field not used
+    uint8_t Type; // ChannelType_t
+    uint8_t Channel; // ChannelNum_t
+    uint8_t Field; // FieldId_t
+};
+
+struct THINGSPEAK_CHANNEL_CONFIG_T {
+    bool Enabled;
+    char WriteApiKey[THINGSPEAK_MAX_APIKEY_STRLEN + 1];
+    THINGSPEAK_FIELD_CONFIG_T Fields[THINGSPEAK_FIELD_COUNT];
 };
 
 struct CONFIG_T {
@@ -133,6 +151,13 @@ struct CONFIG_T {
             char ClientKey[MQTT_MAX_CERT_STRLEN + 1];
         } Tls;
     } Mqtt;
+
+    struct {
+        bool Enabled;
+        char Url[THINGSPEAK_MAX_URL_STRLEN + 1];
+        uint32_t Interval;
+        THINGSPEAK_CHANNEL_CONFIG_T Channels[THINGSPEAK_MAX_CHANNELS];
+    } ThingSpeak;
 
     struct {
         uint64_t Serial;

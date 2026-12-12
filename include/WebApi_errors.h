@@ -98,4 +98,11 @@ enum WebApiError {
     HardwareBase = 12000,
     HardwarePinMappingLength,
     HardwareInvalidDiagramDuration,
+
+    ThingSpeakBase = 13000,
+    ThingSpeakUrlLength,
+    ThingSpeakUrlInvalid,
+    ThingSpeakIntervalInvalid,
+    ThingSpeakApiKeyInvalid,
+    ThingSpeakFieldInvalid,
 };

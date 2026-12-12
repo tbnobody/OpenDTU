@@ -95,6 +95,11 @@
 #define MQTT_HASS_TOPIC "homeassistant/"
 #define MQTT_HASS_INDIVIDUALPANELS false
 
+#define THINGSPEAK_ENABLED false
+#define THINGSPEAK_URL "https://api.thingspeak.com"
+#define THINGSPEAK_INTERVAL 60U
+#define THINGSPEAK_MIN_INTERVAL 15U
+
 #define DEV_PINMAPPING ""
 
 #define DISPLAY_POWERSAFE true

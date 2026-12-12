@@ -104,6 +104,26 @@ bool ConfigurationClass::write()
     mqtt_hass["individual_panels"] = config.Mqtt.Hass.IndividualPanels;
     mqtt_hass["expire"] = config.Mqtt.Hass.Expire;
 
+    JsonObject thingspeak = doc["thingspeak"].to<JsonObject>();
+    thingspeak["enabled"] = config.ThingSpeak.Enabled;
+    thingspeak["url"] = config.ThingSpeak.Url;
+    thingspeak["interval"] = config.ThingSpeak.Interval;
+    JsonArray ts_channels = thingspeak["channels"].to<JsonArray>();
+    for (uint8_t c = 0; c < THINGSPEAK_MAX_CHANNELS; c++) {
+        const auto& chCfg = config.ThingSpeak.Channels[c];
+        JsonObject ts_channel = ts_channels.add<JsonObject>();
+        ts_channel["enabled"] = chCfg.Enabled;
+        ts_channel["write_api_key"] = chCfg.WriteApiKey;
+        JsonArray ts_fields = ts_channel["fields"].to<JsonArray>();
+        for (uint8_t f = 0; f < THINGSPEAK_FIELD_COUNT; f++) {
+            JsonObject ts_field = ts_fields.add<JsonObject>();
+            ts_field["serial"] = chCfg.Fields[f].Serial;
+            ts_field["type"] = chCfg.Fields[f].Type;
+            ts_field["channel"] = chCfg.Fields[f].Channel;
+            ts_field["field"] = chCfg.Fields[f].Field;
+        }
+    }
+
     JsonObject dtu = doc["dtu"].to<JsonObject>();
     dtu["serial"] = config.Dtu.Serial;
     dtu["poll_interval"] = config.Dtu.PollInterval;
@@ -292,6 +312,26 @@ bool ConfigurationClass::read()
     config.Mqtt.Hass.Expire = mqtt_hass["expire"] | MQTT_HASS_EXPIRE;
     config.Mqtt.Hass.IndividualPanels = mqtt_hass["individual_panels"] | MQTT_HASS_INDIVIDUALPANELS;
     strlcpy(config.Mqtt.Hass.Topic, mqtt_hass["topic"] | MQTT_HASS_TOPIC, sizeof(config.Mqtt.Hass.Topic));
+
+    JsonObject thingspeak = doc["thingspeak"];
+    config.ThingSpeak.Enabled = thingspeak["enabled"] | THINGSPEAK_ENABLED;
+    strlcpy(config.ThingSpeak.Url, thingspeak["url"] | THINGSPEAK_URL, sizeof(config.ThingSpeak.Url));
+    config.ThingSpeak.Interval = thingspeak["interval"] | THINGSPEAK_INTERVAL;
+    JsonArray ts_channels = thingspeak["channels"];
+    for (uint8_t c = 0; c < THINGSPEAK_MAX_CHANNELS; c++) {
+        auto& chCfg = config.ThingSpeak.Channels[c];
+        JsonObject ts_channel = ts_channels[c];
+        chCfg.Enabled = ts_channel["enabled"] | false;
+        strlcpy(chCfg.WriteApiKey, ts_channel["write_api_key"] | "", sizeof(chCfg.WriteApiKey));
+        JsonArray ts_fields = ts_channel["fields"];
+        for (uint8_t f = 0; f < THINGSPEAK_FIELD_COUNT; f++) {
+            JsonObject ts_field = ts_fields[f];
+            chCfg.Fields[f].Serial = ts_field["serial"] | 0ULL;
+            chCfg.Fields[f].Type = ts_field["type"] | 0U;
+            chCfg.Fields[f].Channel = ts_field["channel"] | 0U;
+            chCfg.Fields[f].Field = ts_field["field"] | 0U;
+        }
+    }
 
     JsonObject dtu = doc["dtu"];
     config.Dtu.Serial = dtu["serial"] | DTU_SERIAL;
