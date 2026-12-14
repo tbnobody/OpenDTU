@@ -4,6 +4,7 @@
  */
 #include "MqttHandleInverter.h"
 #include "MqttSettings.h"
+#include <cmath>
 #include <ctime>
 
 #undef TAG
@@ -189,6 +190,16 @@ void MqttHandleInverterClass::onMqttMessage(Topic t, const espMqttClientTypes::M
         payload_val = std::stof(strValue);
     } catch (std::invalid_argument const& e) {
         ESP_LOGW(TAG, "MQTT handler: cannot parse payload of topic '%s' as float: %s",
+            topic, strValue.c_str());
+        return;
+    } catch (std::out_of_range const& e) {
+        ESP_LOGW(TAG, "MQTT handler: payload out of range for topic '%s': %s",
+            topic, strValue.c_str());
+        return;
+    }
+
+    if (!std::isfinite(payload_val) || payload_val < 0) {
+        ESP_LOGW(TAG, "MQTT handler: ignoring invalid/negative payload of topic '%s': %s",
             topic, strValue.c_str());
         return;
     }

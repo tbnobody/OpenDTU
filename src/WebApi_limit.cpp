@@ -9,6 +9,7 @@
 #include "helper.h"
 #include <AsyncJson.h>
 #include <Hoymiles.h>
+#include <cmath>
 
 void WebApiLimitClass::init(AsyncWebServer& server, Scheduler& scheduler)
 {
@@ -75,7 +76,8 @@ void WebApiLimitClass::onLimitPost(AsyncWebServerRequest* request)
         return;
     }
 
-    if (root["limit_value"].as<float>() > MAX_INVERTER_LIMIT) {
+    const float raw_limit = root["limit_value"].as<float>();
+    if (!std::isfinite(raw_limit) || raw_limit < 0 || raw_limit > MAX_INVERTER_LIMIT) {
         retMsg["message"] = "Limit must between 0 and " STR_EXTRACT(MAX_INVERTER_LIMIT) "!";
         retMsg["code"] = WebApiError::LimitInvalidLimit;
         retMsg["param"]["max"] = MAX_INVERTER_LIMIT;

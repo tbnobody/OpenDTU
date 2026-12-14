@@ -22,6 +22,7 @@ ID   Target Addr   Source Addr   Cmd  SCmd ?    Limit   Type    CRC16   CRC8
 */
 #include "ActivePowerControlCommand.h"
 #include "inverters/InverterAbstract.h"
+#include <cmath>
 
 #define CRC_SIZE 6
 
@@ -70,7 +71,10 @@ bool ActivePowerControlCommand::areSameParameter(CommandAbstract* other)
 
 void ActivePowerControlCommand::setActivePowerLimit(const float limit, const PowerLimitControlType type)
 {
-    const uint16_t l = limit * 10;
+    const float clamped = (!std::isfinite(limit) || limit < 0.0f)
+        ? 0.0f
+        : (limit > 6553.5f ? 6553.5f : limit);
+    const uint16_t l = static_cast<uint16_t>(clamped * 10.0f);
 
     // limit
     _payload[12] = (l >> 8) & 0xff;

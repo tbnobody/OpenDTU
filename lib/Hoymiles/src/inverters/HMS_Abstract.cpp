@@ -6,6 +6,7 @@
 #include "Hoymiles.h"
 #include "HoymilesRadio_CMT.h"
 #include "commands/ChannelChangeCommand.h"
+#include <cmath>
 
 HMS_Abstract::HMS_Abstract(HoymilesRadio* radio, const uint64_t serial)
     : HM_Abstract(radio, serial)
@@ -32,8 +33,14 @@ bool HMS_Abstract::sendActivePowerControlRequest(float limit, const PowerLimitCo
         return false;
     }
 
+    if (!std::isfinite(limit) || limit < 0.0f) {
+        return false;
+    }
+
     if (type == PowerLimitControlType::RelativNonPersistent || type == PowerLimitControlType::RelativPersistent) {
-        limit = min<float>(100, limit);
+        limit = min<float>(100.0f, limit);
+    } else {
+        limit = min<float>(6553.5f, limit);
     }
 
     _activePowerControlLimit = limit;

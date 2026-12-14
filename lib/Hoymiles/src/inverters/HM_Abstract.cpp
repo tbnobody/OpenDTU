@@ -13,6 +13,7 @@
 #include "commands/RealTimeRunDataCommand.h"
 #include "commands/RfInfoCommand.h"
 #include "commands/SystemConfigParaCommand.h"
+#include <cmath>
 
 HM_Abstract::HM_Abstract(HoymilesRadio* radio, const uint64_t serial)
     : InverterAbstract(radio, serial)
@@ -105,8 +106,14 @@ bool HM_Abstract::sendActivePowerControlRequest(float limit, const PowerLimitCon
         return false;
     }
 
+    if (!std::isfinite(limit) || limit < 0.0f) {
+        return false;
+    }
+
     if (type == PowerLimitControlType::RelativNonPersistent || type == PowerLimitControlType::RelativPersistent) {
-        limit = min<float>(100, limit);
+        limit = min<float>(100.0f, limit);
+    } else {
+        limit = min<float>(6553.5f, limit);
     }
 
     _activePowerControlLimit = limit;
