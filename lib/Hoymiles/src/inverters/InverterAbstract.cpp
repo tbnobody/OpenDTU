@@ -90,7 +90,8 @@ bool InverterAbstract::wasHeardRecently(const uint32_t pollCycles) const
     if (_radio != Hoymiles.getRadioCmt() || CmtLink.lastHeardMs == 0) {
         return false;
     }
-    const uint32_t window = pollCycles * Hoymiles.PollInterval() * 1000 + 2000;
+    // PollInterval() is in milliseconds in OpenDTU-OnBattery (upstream OpenDTU uses seconds)
+    const uint32_t window = pollCycles * Hoymiles.PollInterval() + 2000;
     return millis() - CmtLink.lastHeardMs < window;
 }
 
